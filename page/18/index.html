@@ -10,7 +10,7 @@
 <meta name="description" content="刚哥的技术博客">
 <meta name="author" content="刚哥">
 <link rel="canonical" href="https://dongfanger.github.io/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.468a316ea9103554ade5e1454efe8d1fceffa2a30ffe31e6b79d3940d5dec222.css" integrity="sha256-RooxbqkQNVSt5eFFTv6NH87/oqMP/jHmt505QNXewiI=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.d9dbe802c09555a4b7539e9b58124ce78b09d372f794faf3a3e759bac6b3e252.css" integrity="sha256-2dvoAsCVVaS3U56bWBJM54sJ03L3lPrzo&#43;dZusaz4lI=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://dongfanger.github.io/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://dongfanger.github.io/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://dongfanger.github.io/favicon-32x32.png">
@@ -91,7 +91,7 @@
   ]
 }
 </script>
-	<meta name="generator" content="Hugo 0.168.0">
+	<meta name="generator" content="Hugo 0.170.1">
 </head>
 <body class="list" id="top">
     <div id="page-loader" aria-hidden="true">
@@ -219,8 +219,8 @@ models 编写好后，迁移到数据库：
     <p># 方式：把判断放进 SQL，一条语句的原子性 rows = db.execute(&#34;&#34;&#34; UPDATE pay_record SET status = &#39;PAID&#39; WHERE order_no = ? AND status = &#39;INIT&#39; &#34;&#34;&#34;, order_no) if rows == 0: return &#34;已处理&#34; # 别人改过了，我不是第一个 grant_coupon(order_no) # 只有改成功的那个才发券 return &#34;success&#34; grant_coupon 失败会发生什么？
 券永久丢失，该发没发，资损。
 第一次请求：
-UPDATE status: INIT → PAID ✅ 已提交，改不回去了 grant_coupon(order_no) ❌ 抛异常 / 超时 / 下游挂了 第二次请求：
-rows = db.execute(&#34;UPDATE ... WHERE status = &#39;INIT&#39;&#34;) # status已是PAID # rows == 0 return &#34;已处理&#34; # ← 被自己的幂等逻辑拦住，不会执行grant_coupon 包进一个事务能解决吗 把 update 和 grant_coupon 这两个操作，包进一个事务里，要么同时执行，要么同时回滚，是不是就解决了？
+UPDATE status: INIT → PAID ✅ 已提交，改不回去了grant_coupon(order_no) ❌ 抛异常 / 超时 / 下游挂了 第二次请求：
+rows = db.execute(&#34;UPDATE ... WHERE status = &#39;INIT&#39;&#34;) # status已是PAID# rows == 0return &#34;已处理&#34; # ← 被自己的幂等逻辑拦住，不会执行grant_coupon 包进一个事务能解决吗 把 update 和 grant_coupon 这两个操作，包进一个事务里，要么同时执行，要么同时回滚，是不是就解决了？
 ...</p>
   </div>
   <footer class="entry-footer">
